@@ -11,9 +11,6 @@ from odoo.tools.translate import _
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-# ? ValidationError handled by UserError.
-# ? See: https://github.com/odoo/odoo/blob/16.0/odoo/exceptions.py
-
 
 class VolunteerPortal(CustomerPortal):
 
@@ -102,6 +99,50 @@ class VolunteerPortal(CustomerPortal):
 
         return errors, success
 
+    # TEST for an optional feature - getting co-shifters
+    def _get_co_shifters(self, participation):
+        """Co-shifters for this shift participation."""
+
+        return (
+            request.env["volunteer.shift.participation"]
+            .sudo()
+            .search(
+                [
+                    # id of this shift participation
+                    ("shift_id", "=", participation.shift_id.id),
+                    # exclude this volunteer's participation (from url of connected vol)
+                    ("id", "!=", participation.id),
+                    # only confirmed co-participations
+                    ("registration_state", "=", "confirmed"),
+                ]
+            )
+        )
+
+    # ? TEST for "time remaining before shift"-badge
+    # Today -> one week
+    def _time_before_shift(self, start_shift):
+        """Time remaining before shift - today or tomorrow"""
+
+        # if not start_shift:
+        #     return ""
+        # getting the connected volunteer's timezone
+        vol = request.env.user
+        # today in volunteer's timezone
+        today = fields.Date.context_today(vol)
+        # conversion from UTC to local datetime, keeping just date
+        start_day = fields.Datetime.context_timestamp(vol, start_shift).date()
+        delta = (start_day - today).days
+        if delta == 0:
+            return _("Today")
+        if delta == 1:
+            return _("Tomorrow")
+        if 2 <= delta <= 6:
+            return _("In %s days") % delta
+        if delta == 7:
+            return _("In one week")
+
+        return ""
+
     # * All upcoming shift participations
 
     @route(
@@ -146,9 +187,16 @@ class VolunteerPortal(CustomerPortal):
         upcoming_participations = Participation.search(
             domain + [("shift_start_time", ">=", now)], order="shift_start_time asc"
         )
+
+        # Time badge: time remaining before shift (today -> one week)
+        time_badge = {}
+        for p in upcoming_participations:
+            time_badge[p.id] = self._time_before_shift(p.shift_start_time)
+
         values = {
             "upcoming_participations": upcoming_participations,
             "now": now,
+            "time_badge": time_badge,
             "page_name": "volunteer_shifts",
             "success": success,
             "errors": errors,
@@ -186,7 +234,6 @@ class VolunteerPortal(CustomerPortal):
         # GET
 
         # Past shifts participations
-
         past_participations = Participation.search(
             domain + [("shift_start_time", "<", now)], order="shift_start_time desc"
         )
@@ -235,6 +282,8 @@ class VolunteerPortal(CustomerPortal):
 
         values = {
             "participation": participation,
+            "time_badge": self._time_before_shift(participation.shift_start_time),
+            "co_shifters": self._get_co_shifters(participation),
             "now": now,
             "page_name": "my_shift_participation",
             "success": success,
