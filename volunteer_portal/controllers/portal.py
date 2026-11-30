@@ -99,7 +99,7 @@ class VolunteerPortal(CustomerPortal):
 
         return errors, success
 
-    # TEST for an optional feature - getting co-shifters
+    # Getting co-shifters (opt.)
     def _get_co_shifters(self, participation):
         """Co-shifters for this shift participation."""
 
@@ -118,14 +118,15 @@ class VolunteerPortal(CustomerPortal):
             )
         )
 
-    # ? TEST for "time remaining before shift"-badge
+    # "Time remaining before shift"-badge
     # Today -> one week
+    # ? see: https://deploymonkey.com/blog/odoo-date-datetime-timezone-guide
     def _time_before_shift(self, start_shift):
-        """Time remaining before shift - today or tomorrow"""
+        """Time remaining before shift - from today to one week"""
 
         # getting the connected volunteer's timezone
         vol = request.env.user
-        # today in volunteer's timezone
+        # 'today' in volunteer's timezone
         today = fields.Date.context_today(vol)
         # conversion from UTC to local datetime, keeping just date
         start_day = fields.Datetime.context_timestamp(vol, start_shift).date()
