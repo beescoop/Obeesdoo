@@ -103,9 +103,11 @@
       </t>
 
       <!--* Main central content -->
-      <section class="flex-grow-1 border border-info p-4">
+      <section class="flex-grow-1 bg-light p-4">
 
-        <h1 class="text-center border border-info rounded-4 p-3">My upcoming shifts</h1>
+        <h1
+                        class="text-center border border-dark-subtle rounded p-3"
+                    >My upcoming shifts</h1>
 
         <!--*
         Success message on cancel participation -->
@@ -136,9 +138,8 @@
       <!--TODO
       when writing the "Register for a shift" form/controller: volunteer registered themselves
       via portal should be automatically set to "website"-->
-      <!--TODO?
-      When shift is canceled either by admin or user: if the latter, should be greyed out /
-      removed in the list of upcoming shifts -->
+      <!--TODO
+      When shift is canceled either by admin or user: should be greyed out -->
 
       <ul class="list-unstyled mt-5">
 
@@ -150,200 +151,245 @@
                                 t-foreach="upcoming_participations"
                                 t-as="participation"
                             >
-        <!-- Responsive ctnr -->
+        <!--TODO Responsive ctnr - band to rework -->
 
         <div
                                     class="col-12 d-md-none d-flex justify-content-between align-items-center p-2"
                                 >
 
-          <!-- Shift participation status  -->
-          <!--! copy of status badge (only mobile) -->
-          <span
+        <!-- Shift participation status  -->
+        <!--! copy of status badge (only mobile) -->
+        <span
                                         t-attf-class="badge #{'bg-danger'if participation.registration_state == 'canceled' else 'bg-success'}"
                                     >
-          <i
+        <i
                                             t-attf-class="fa #{'fa-solid fa-check' if participation.registration_state == 'confirmed' else 'fa-solid fa-times'}"
                                             aria-hidden="true"
                                         />
-          <span class="visually-hidden">Shift (participation) status:</span>
-          <span t-field="participation.registration_state" />
-        </span>
+        <span class="visually-hidden">Shift (participation) status:</span>
+        <span t-field="participation.registration_state" />
+      </span>
 
-        <!--! copy of actions dropdown (only mobile) -->
+      <!--! copy of actions dropdown (only mobile) -->
 
-        <div class="btn-group dropdown">
-          <button
+      <div class="btn-group dropdown">
+        <button
                                             type="button"
                                             class="btn btn-info dropdown-toggle"
                                             data-bs-toggle="dropdown"
                                             aria-expanded="false"
                                             aria-label="Actions on shift"
                                         >
-          <i class="fa fa-solid fa-gear" aria-hidden="true" />
-          <span class="d-none d-md-inline"> Actions on shift</span>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li>
-            <form action="/my/upcoming-shifts" method="post">
-              <input
-                                                        name="csrf_token"
-                                                        type="hidden"
-                                                        t-att-value="request.csrf_token()"
-                                                    />
-              <input name="action" type="hidden" value="cancel_participation" />
-              <input
-                                                        name="participation_id"
-                                                        type="hidden"
-                                                        t-att-value="participation.id"
-                                                    />
-              <input type="submit" class="text-danger" value="Cancel participation" />
-            </form>
-          </li>
-          <li>
-            <a href="#">Manage attendance</a>
-          </li>
-          <li>
-            <a href="#">Another action 3</a>
-          </li>
-          <li>
-            <a href="#">Another action 4</a>
-          </li>
-        </ul>
-      </div>
-    </div>
+        <i class="fa fa-solid fa-gear" aria-hidden="true" />
+        <span class="d-none d-md-inline"> Actions on shift</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <button
+                                                    type="button"
+                                                    class="btn list-group-item list-group-item-action list-group-item-dark"
+                                                > Manage shift attendance</button>
+        </li>
+        <li>
+          <button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action list-group-item-dark"
+                                                >Another action 3</button>
+        </li>
+        <li>
+          <button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action list-group-item-dark"
+                                                >Another action 4</button>
+        </li>
+        <li><button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action disabled"
+                                                    aria-disabled="true"
+                                                >A disabled button</button>
+        </li>
+        <li>      <!-- Only confirmed + upcoming participations can be canceled -->
+          <!--? the "now" condition can be dropped, we already are in upcoming. -->
+          <t
+                                                    t-if="participation.registration_state == 'confirmed' and participation.shift_id.start_time &gt;= now"
+                                                >
+          <form action="/my/upcoming-shifts" method="post">
+            <input name="csrf_token" type="hidden" t-att-value="request.csrf_token()" />
+            <input name="action" type="hidden" value="cancel_participation" />
+            <input
+                                                            name="participation_id"
+                                                            type="hidden"
+                                                            t-att-value="participation.id"
+                                                        />
+            <button
+                                                            type="submit"
+                                                            class="list-group-item list-group-item-action list-group-item-danger text-black"
+                                                        >Cancel participation</button>
+          </form>
+        </t>
+      </li>
+    </ul>
+  </div>
+</div>
 
-    <!-- Column 1 -->
+<!-- Column 1 -->
 
-    <div class="col-4 col-md-3 d-flex flex-column gap-3 align-items-center text-center">
+<div class="col-4 col-md-3 d-flex flex-column gap-3 align-items-center text-center">
 
-      <!-- Shift date -->
+  <!-- Shift date -->
 
-      <time t-att-datetime="participation.shift_start_time">
-        <span t-field="participation.shift_start_time" t-options='{"widget": "date"}' />
-      </time>
+  <time t-att-datetime="participation.shift_start_time">
+    <span t-field="participation.shift_start_time" t-options='{"widget": "date"}' />
+  </time>
 
-      <!-- Container for time flex display -->
+  <!-- Container for time flex display -->
 
-      <div class="time-ctnr d-flex">
+  <div class="time-ctnr d-flex">
 
-        <!-- Shift start time -->
+    <!-- Shift start time -->
 
-        <time t-att-datetime="participation.shift_start_time">
-          <span
+    <time t-att-datetime="participation.shift_start_time">
+      <span
                                                 t-field="participation.shift_start_time"
                                                 t-options='{"widget": "datetime", "format": "HH:mm"}'
                                             />
-        </time>
+    </time>
 
-        <!-- Arrow "to" -->
+    <!-- Arrow "to" -->
 
-        <span class="visually-hidden">to</span>
-        <span aria-hidden="true"> → </span>
+    <span class="visually-hidden">to</span>
+    <span aria-hidden="true"> → </span>
 
-        <!-- Shift end time -->
+    <!-- Shift end time -->
 
-        <time t-att-datetime="participation.shift_end_time">
-          <span
+    <time t-att-datetime="participation.shift_end_time">
+      <span
                                                 t-field="participation.shift_end_time"
                                                 t-options='{"widget": "datetime", "format": "HH:mm"}'
                                             />
-        </time>
-      </div>
+    </time>
+  </div>
 
-      <!--? TEST for "time remaining before shift"-badge -->
-      <!--  Today -> one week -->
+  <!--"Time remaining before shift"-badge -->
 
-      <t t-set="time_label" t-value="time_badge.get(participation.id)" />
-      <span
+  <t t-set="time_label" t-value="time_badge.get(participation.id)" />
+  <span
                                         t-if="time_label and participation.registration_state == 'confirmed'"
                                         class="badge bg-warning text-black"
                                         t-out="time_label"
                                     />
 
-    </div>
+</div>
 
-    <!-- Column 2 -->
+<!-- Column 2 -->
 
-    <div class="col-4 col-md-6 d-flex flex-column gap-2 align-items-center text-center">
+<div class="col-4 col-md-6 d-flex flex-column gap-2 align-items-center text-center">
 
-      <!-- Shift participation status  -->
-      <!--! "d-none d-md-inline-flex" — hide the in-column status on mobile (it shows in the band instead) -->
+  <!-- Shift participation status  -->
+  <!--! "d-none d-md-inline-flex" — hide the in-column status on mobile (it shows in the band instead) -->
 
-      <span
+  <span
                                         t-attf-class="badge d-none d-md-inline-flex #{'bg-danger'if participation.registration_state == 'canceled' else 'bg-success'}"
                                     >
-      <i
+  <i
                                             t-attf-class="fa #{'fa-solid fa-check' if participation.registration_state == 'confirmed' else 'fa-solid fa-times'} me-1"
                                             aria-hidden="true"
                                         />
 
-      <span class="visually-hidden">Shift (participation) status:</span>
-      <span t-field="participation.registration_state" />
-    </span>
+  <span class="visually-hidden">Shift (participation) status:</span>
+  <span t-field="participation.registration_state" />
+</span>
 
-    <!-- Shift name -->
-    <!--TODO:
-    Add something to distinguish for screen readers - some have same title -->
-    <!--?TOFIX:
-    h2 will be read after the rest: not optimal -->
+<!-- Shift name -->
 
-    <h2 class="text-center">
-      <span t-field="participation.shift_id.display_name" />
-    </h2>
+<h2 class="text-center">
+  <span t-field="participation.shift_id.display_name" />
+</h2>
 
-    <!-- Custom row / space -->
+<!-- Custom row / space -->
 
-    <span class="text-center">
-      [Custom space]
-    </span>
-  </div>
+<span class="text-center">
+  [Custom space]
+</span>
+</div>
 
-  <!-- Column 3 -->
+<!-- Column 3 -->
 
-  <div class="col-4 col-md-3 d-flex flex-column gap-2 align-items-center text-center">
+<div class="col-4 col-md-3 d-flex flex-column gap-2 align-items-end text-center">
 
-    <!-- Shift details link -->
-
-    <a
-                                        t-attf-href="/my/upcoming-shifts/#{participation.id}"
-                                        class="text-center p-3"
-                                    >To shift details<i
-                                            class="fa fa-solid fa-caret-right ms-2"
-                                            aria-hidden="true"
-                                        /></a>
-
-    <!-- Actions on shift dropend menu -->
-    <!--! "d-none d-md-block" — hide the in-column gear on mobile (it shows in the band instead) -->
-    <div class="btn-group dropdown d-none d-md-block">
-      <button
+  <!-- Actions on shift menu -->
+  <!--! "d-none d-md-block" — hide the in-column gear on mobile (it shows in the band instead) -->
+  <div class="btn-group dropdown d-none d-md-block">
+    <button
                                             type="button"
                                             class="btn btn-info dropdown-toggle"
                                             data-bs-toggle="dropdown"
                                             aria-expanded="false"
                                         >
-      <i class="fa fa-solid fa-gear me-2" aria-hidden="true" /> Actions on shift
-    </button>
-    <ul class="dropdown-menu">
-      <li>
-        <form action="/my/upcoming-shifts" method="post">
-          <input name="csrf_token" type="hidden" t-att-value="request.csrf_token()" />
-          <input name="action" type="hidden" value="cancel_participation" />
-          <input name="participation_id" type="hidden" t-att-value="participation.id" />
+    <i class="fa fa-solid fa-gear me-2" aria-hidden="true" /> Actions on shift
+  </button>
 
-          <input type="submit" class="text-danger" value="Cancel participation" />
-        </form>
-      </li>
-      <li>
-        <a href="#">Manage attendance</a>
-      </li>
-      <li>
-        <a href="#">Another action 3</a>
-      </li>
-      <li>
-        <a href="#">Another action 4</a>
-      </li>
-    </ul>
-  </div>
+  <ul class="dropdown-menu dropdown-menu">
+    <li>
+      <button
+                                                    type="button"
+                                                    class="btn list-group-item list-group-item-action list-group-item-dark"
+                                                > Manage shift attendance</button>
+    </li>
+    <li>
+      <button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action list-group-item-dark"
+                                                >Another action 3</button>
+    </li>
+    <li>
+      <button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action list-group-item-dark"
+                                                >Another action 4</button>
+    </li>
+    <li><button
+                                                    type="button"
+                                                    class="list-group-item list-group-item-action disabled"
+                                                    aria-disabled="true"
+                                                >A disabled button</button>
+    </li>
+    <li>      <!-- Only confirmed + upcoming participations can be canceled -->
+      <!--? the "now" condition can be dropped, we already are in upcoming. -->
+      <t
+                                                    t-if="participation.registration_state == 'confirmed' and participation.shift_id.start_time &gt;= now"
+                                                >
+      <form action="/my/upcoming-shifts" method="post">
+        <input name="csrf_token" type="hidden" t-att-value="request.csrf_token()" />
+        <input name="action" type="hidden" value="cancel_participation" />
+        <input name="participation_id" type="hidden" t-att-value="participation.id" />
+        <button
+                                                            type="submit"
+                                                            class="list-group-item list-group-item-action list-group-item-danger text-black"
+                                                        >Cancel participation</button>
+      </form>
+    </t>
+  </li>
+</ul>
+
+</div>
+
+<!-- Shift details link -->
+
+<!-- btn class given to <a> tag for styling homegeneity  -->
+
+<a
+                                        t-attf-href="/my/upcoming-shifts/#{participation.id}"
+                                        class="btn btn-info text-center"
+                                        aria-label="To shift details"
+                                    >
+<!--? see if icon is right -->
+<i class="fa fa-solid fa-plus me-2 ps-2" aria-hidden="true" />
+<span class="d-none d-md-inline">To shift details</span>
+</a>
+
+
+
 
 </div>
 
@@ -390,12 +436,12 @@
       </t>
 
       <!--* Main central content -->
-      <section class="flex-grow-1 border border-info p-4">
+      <section class="flex-grow-1 bg-light border border-info p-4">
 
         <!--TODO: Make that title smaller -->
-        <h1 class="text-center border border-info p-3 mb-3">Details of <span
-                            t-field="participation.shift_id.display_name"
-                        />
+        <h1
+                        class="text-center border border-dark-subtle rounded p-3 mb-3"
+                    >Details of <span t-field="participation.shift_id.display_name" />
         </h1>
 
 
@@ -443,11 +489,6 @@
 
       <div class="col-md-8 d-flex flex-column gap-4">
 
-        <!--!dropped Shift name -->
-
-        <!-- <h2 class="text-center border border-info rounded-3 p-2" t-field="participation.shift_id.display_name"> </h2> -->
-
-
         <div class="ctnr-details d-flex flex-column gap-2">
 
           <!-- Shift date -->
@@ -456,55 +497,54 @@
                                     class="fw-bold text-center text-capitalize"
                                     t-att-datetime="participation.shift_start_time"
                                 >
-            <span
+          <span
                                         t-field="participation.shift_start_time"
                                         t-options='{"widget": "datetime", "format":"EEEE dd/MM/yyy"}'
                                     />
-          </time>
+        </time>
 
-          <div class="ctnr-time fw-bold text-center">
+        <div class="ctnr-time fw-bold text-center">
 
-            <!-- Shift start time -->
+          <!-- Shift start time -->
 
-            <time t-att-datetime="participation.shift_start_time">
-              <span
+          <time t-att-datetime="participation.shift_start_time">
+            <span
                                             t-field="participation.shift_start_time"
                                             t-options='{"widget": "datetime", "format": "HH:mm"}'
                                         />
-            </time>
+          </time>
 
-            <!-- Arrow "to" -->
+          <!-- Arrow "to" -->
 
-            <span class="visually-hidden">to</span>
-            <span aria-hidden="true"> → </span>
+          <span class="visually-hidden">to</span>
+          <span aria-hidden="true"> → </span>
 
-            <!-- Shift end time -->
+          <!-- Shift end time -->
 
-            <time t-att-datetime="participation.shift_end_time">
-              <span
+          <time t-att-datetime="participation.shift_end_time">
+            <span
                                             t-field="participation.shift_end_time"
                                             t-options='{"widget": "datetime", "format": "HH:mm"}'
                                         />
-            </time>
-          </div>
+          </time>
+        </div>
 
 
-          <!--?Test: "time remaning before shift"-badge -->
-          <!-- Today -> one week -->
+        <!-- "Time remaining before shift"-badge -->
 
-          <span
+        <span
                                     t-if="time_badge and participation.registration_state == 'confirmed'"
                                     class="badge bg-warning text-black text-center"
                                     t-out="time_badge"
                                 />
 
-          <!-- Coordinator name (optional) -->
+        <!-- Coordinator name (optional) -->
 
-          <span> Coordinator: <span
+        <span> Coordinator: <span
                                         t-field="participation.shift_id.coordinator_id"
                                     /> </span>
 
-          <!--! Co-Shifters (test - optional) -->
+          <!-- Co-Shifters (test - optional) -->
 
           <span> Co-shifter(s):</span>
           <ul class="list-group list-group-horizontal">
@@ -522,7 +562,9 @@
             <span
                                         class="visually-hidden"
                                     >Shift participation registration location and time</span>
-            <span t-field="participation.registration_type" /> registration on <span
+            <span
+                                        t-field="participation.registration_type"
+                                    /> registration for this shift on <span
                                         t-field="participation.registration_date"
                                         t-options='{"widget": "date"}'
                                     /> at
@@ -537,12 +579,28 @@
       <!-- Column 2 -->
 
       <div class="col-md-4 d-flex flex-column gap-4">
-        <!--? Confirmed / Canceled: See if we keep this or we put a "Canceled on: + date" in the bottom right corner -->
+        <!-- Confirmed / Canceled on: -->
+
         <span
                                 t-attf-class="badge #{'bg-danger'if participation.registration_state == 'canceled' else 'bg-success'}"
                             >
         <span class="visually-hidden">Shift (participation) status:</span>
+
         <span t-field="participation.registration_state" />
+        <!-- Moved the cancellation date here to avoid duplicates -->
+
+        <t t-if="participation.registration_state == 'canceled'">
+          on
+          <time t-att-datetime="participation.cancellation_date">
+            <span
+                                            t-field="participation.cancellation_date"
+                                            t-options='{"widget": "date"}'
+                                        /> at <span
+                                            t-field="participation.cancellation_date"
+                                            t-options='{"widget": "datetime", "format": "HH:mm"}'
+                                        />
+          </time>
+        </t>
       </span>
 
       <!-- Actions on shift menu -->
@@ -555,68 +613,60 @@
           <!-- ?see for access : active" aria-current="true" -->
 
           <li>
-            <a
-                                            href="#"
-                                            class="list-group-item list-group-item-action list-group-item-dark"
-                                        > Manage shift attendance </a>
+            <button
+                                            type="button"
+                                            class="btn list-group-item list-group-item-action list-group-item-dark"
+                                        > Manage shift attendance </button>
           </li>
           <li>
-            <a
-                                            href="#"
+            <button
+                                            type="button"
                                             class="list-group-item list-group-item-action list-group-item-dark"
-                                        >Another action 3</a>
+                                        >Another action 3</button>
           </li>
           <li>
-            <a
-                                            href="#"
+            <button
+                                            type="button"
                                             class="list-group-item list-group-item-action list-group-item-dark"
-                                        >Another action 4</a>
+                                        >Another action 4</button>
           </li>
-          <li><a
-                                            href="#"
+          <li><button
+                                            type="button"
                                             class="list-group-item list-group-item-action disabled"
                                             aria-disabled="true"
-                                        >A disabled link item 6</a>
+                                        >A disabled button</button>
           </li>
-        </ul>
-      </div>
+          <li>
+            <!-- Only confirmed + upcoming participations can be canceled -->
+            <!--? the "now" condition can be dropped, we already are in upcoming. -->
+            <t
+                                            t-if="participation.registration_state == 'confirmed' and participation.shift_id.start_time &gt;= now"
+                                        >
 
-      <!--* Cancel button on upcoming participation only. else, replace by 'confirmed" or 'canceled' (status) -->
-
-      <!-- Only confirmed + upcoming participations can be canceled -->
-      <t
-                                t-if="participation.registration_state == 'confirmed' and participation.shift_id.start_time &gt;= now"
-                            >
-      <!-- Cancel shift participation button -->
-
-      <form
-                                    class="text-center"
-                                    t-attf-action="/my/upcoming-shifts/#{participation.id}"
-                                    method="post"
-                                >
-        <input name="csrf_token" type="hidden" t-att-value="request.csrf_token()" />
-        <input name="action" type="hidden" value="cancel_participation" />
-        <input name="participation_id" type="hidden" t-att-value="participation.id" />
-        <button type="submit" class="btn btn-danger">Cancel participation</button>
-      </form>
-    </t>
-
-    <t t-else="">
-
-      <!--? Shift registration status -->
-      <span
-                                    t-attf-class="badge #{'bg-danger'if participation.registration_state == 'canceled' else 'bg-success'}"
-                                >
-      <span class="visually-hidden">Shift (participation) status:</span>
-      <span t-field="participation.registration_state" /> on <span
-                                        t-field="participation.cancellation_date"
-                                    />
-    </span>
-  </t>
+            <!-- Cancel shift participation button -->
+            <form
+                                                class="text-center"
+                                                t-attf-action="/my/upcoming-shifts/#{participation.id}"
+                                                method="post"
+                                            >
+            <input name="csrf_token" type="hidden" t-att-value="request.csrf_token()" />
+            <input name="action" type="hidden" value="cancel_participation" />
+            <input
+                                                    name="participation_id"
+                                                    type="hidden"
+                                                    t-att-value="participation.id"
+                                                />
+            <button
+                                                    type="submit"
+                                                    class="list-group-item list-group-item-action list-group-item-danger text-black"
+                                                >Cancel participation</button>
+          </form>
+        </t>
+      </li>
+    </ul>
+  </div>
 </div>
-
 </div>
-
 </section>
 </div>
 </t>

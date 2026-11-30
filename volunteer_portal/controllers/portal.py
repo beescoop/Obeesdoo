@@ -123,8 +123,6 @@ class VolunteerPortal(CustomerPortal):
     def _time_before_shift(self, start_shift):
         """Time remaining before shift - today or tomorrow"""
 
-        # if not start_shift:
-        #     return ""
         # getting the connected volunteer's timezone
         vol = request.env.user
         # today in volunteer's timezone
