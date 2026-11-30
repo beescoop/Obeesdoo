@@ -168,28 +168,6 @@ msgid ""
 "    Cooperatively yours,<br>\n"
 "    The Members' office volunteers\n"
 "</p>\n"
-"\n"
-"<p>\n"
-"    <t t-out=\"object.create_uid.company_id.name\"></t><br t-if=\"object.create_uid.company_id.name\">\n"
-"    <t t-out=\"object.create_uid.company_id.street\"></t><br t-if=\"object.create_uid.company_id.street\">\n"
-"    <t t-out=\"object.create_uid.company_id.street2\"></t><br t-if=\"object.create_uid.company_id.street2\">\n"
-"    <t t-out=\"object.create_uid.company_id.zip\"></t> <t t-out=\"object.create_uid.company_id.city\"></t><br t-if=\"object.create_uid.company_id.zip or object.create_uid.company_id.city\">\n"
-"    <t t-if=\"object.create_uid.company_id.country_id\">\n"
-"        <t t-out=\"object.create_uid.company_id.state_id and object.create_uid.company_id.state_id.name or ''\"></t>\n"
-"        <t t-out=\"object.create_uid.company_id.country_id.name or ''\"></t><br>\n"
-"    </t>\n"
-"    <t t-if=\"object.create_uid.company_id.phone\">\n"
-"        Phone: <t t-out=\"object.create_uid.company_id.phone\"></t><br>\n"
-"    </t>\n"
-"\n"
-"    <t t-if=\"object.create_uid.company_id.website\">\n"
-"        Web: <span t-field=\"object.create_uid.company_id.website\"></span><br>\n"
-"    </t>\n"
-"    <t t-if=\"object.create_uid.company_id.logo\">\n"
-"        <img src=\"/web/binary/company_logo\" style=\"vertical-align:baseline;max-width:100px;\">\n"
-"    </t>\n"
-"</p>\n"
-"\n"
 "        "
 msgstr ""
 
@@ -986,7 +964,6 @@ msgstr ""
 #. module: shift_attendance
 #. odoo-python
 #: code:addons/shift_attendance/models/attendance_sheet.py:0
-#: code:addons/shift_attendance/models/attendance_sheet.py:0
 #, python-format
 msgid "The sheet has already been validated."
 msgstr ""
@@ -1073,16 +1050,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:shift_attendance.field_shift_sheet__worker_nb_feedback
 #: model:ir.model.fields,field_description:shift_attendance.field_shift_sheet_validate__worker_nb_feedback
 msgid "Was your team big enough ? *"
-msgstr ""
-
-#. module: shift_attendance
-#: model:ir.model.fields,field_description:shift_attendance.field_shift_sheet__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: shift_attendance
-#: model:ir.model.fields,help:shift_attendance.field_shift_sheet__website_message_ids
-msgid "Website communication history"
 msgstr ""
 
 #. module: shift_attendance

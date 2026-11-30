@@ -488,7 +488,11 @@ class AttendanceSheet(models.Model):
                     "shift_attendance.email_template_non_attendance",
                     False,
                 )
-                mail_template.send_mail(expected_shift.task_id.id, True)
+                mail_template.send_mail(
+                    expected_shift.task_id.id,
+                    force_send=True,
+                    email_layout_xmlid="mail.mail_notification_layout",
+                )
 
         # Added shifts status update
         for added_shift in self.added_shift_ids:
