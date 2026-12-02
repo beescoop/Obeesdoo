@@ -192,17 +192,25 @@ class VolunteerPortal(CustomerPortal):
         for p in upcoming_participations:
             time_badge[p.id] = self._time_before_shift(p.shift_start_time)
 
+        # Values to be passed to this template
         values = {
-            "upcoming_participations": upcoming_participations,
-            "now": now,
+            "participations": upcoming_participations,
+            # "now": now,
             "time_badge": time_badge,
             "page_name": "volunteer_shifts",
-            # "active_page": "upcoming"
+            "page_title": _("My upcoming shifts"),
+            # Accessibility
+            "active_page": "upcoming",
+            "no_participations": _("No upcoming shifts!"),
+            # Test: reference for "single upcoming shift details" route
+            "details_url": "/my/upcoming-shifts",
+            # List of upcoming shifts only
+            "my_shifts_list": "upcoming",
             "success": success,
             "errors": errors,
         }
-        # Rendering the template of all own shifts participations
-        return request.render("volunteer_portal.my_upcoming_shifts", values)
+        # Rendering the shared shifts list template
+        return request.render("volunteer_portal.my_shifts_list", values)
 
     # * All past shift participations
 
@@ -239,15 +247,24 @@ class VolunteerPortal(CustomerPortal):
         )
 
         values = {
-            "past_participations": past_participations,
+            "participations": past_participations,
             "now": now,
+            # Empty dict to avoid shared template crash
+            "time_badge": {},
             "page_name": "volunteer_shifts",
-            # "active_page": "past"
+            "page_title": _("My past shifts"),
+            # Accessibility
+            "active_page": "past",
+            "no_participations": _("No past shifts!"),
+            # Test: reference for "single past shift details" route
+            "details_url": "/my/past-shifts",
+            # List of past shifts only
+            "my_shifts_list": "past",
             "success": success,
             "errors": errors,
         }
-        # Rendering the template of all own shifts participations
-        return request.render("volunteer_portal.my_past_shifts", values)
+        # Rendering the shared shifts list template
+        return request.render("volunteer_portal.my_shifts_list", values)
 
     # * Shift participation detail (ID already is an int in the URL)
 
