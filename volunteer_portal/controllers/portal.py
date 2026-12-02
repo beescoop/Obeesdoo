@@ -197,6 +197,7 @@ class VolunteerPortal(CustomerPortal):
             "now": now,
             "time_badge": time_badge,
             "page_name": "volunteer_shifts",
+            # "active_page": "upcoming"
             "success": success,
             "errors": errors,
         }
@@ -241,6 +242,7 @@ class VolunteerPortal(CustomerPortal):
             "past_participations": past_participations,
             "now": now,
             "page_name": "volunteer_shifts",
+            # "active_page": "past"
             "success": success,
             "errors": errors,
         }
