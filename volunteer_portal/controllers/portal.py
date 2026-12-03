@@ -1,8 +1,7 @@
+# Exceptions
 from werkzeug.exceptions import Forbidden
 
 from odoo import fields
-
-# Exceptions
 from odoo.exceptions import UserError
 from odoo.http import request, route
 
@@ -14,7 +13,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 class VolunteerPortal(CustomerPortal):
 
-    # Counters + badges - inherited class from "portal" Odoo module
+    # Counters + badges - inherited class from Odoo "portal" module
     def _prepare_home_portal_values(self, counters):
         """Values for /my & /my/home routes template rendering.
 
@@ -49,7 +48,7 @@ class VolunteerPortal(CustomerPortal):
             .sudo()
             .search([("partner_id", "=", request.env.user.partner_id.id)], limit=1)
         )
-        # If not a volunteer > not authorized
+        # If not a volunteer -> not authorized
         if not volunteer:
             raise Forbidden(_("UNAUTHORIZED PAGE"))
         return volunteer
@@ -77,7 +76,7 @@ class VolunteerPortal(CustomerPortal):
                 "Your participation to this shift has already been canceled."
             )
         # A participation is cancellable only if shift has not started
-        # Constraint is not defined in models (if backend needsto change)
+        # Constraint is not defined in models (if backend needs to change)
         elif participation.shift_start_time < now:
             errors["cancel_participation"] = _(
                 "You cannot cancel a participation to a shift that has already started."
@@ -195,14 +194,13 @@ class VolunteerPortal(CustomerPortal):
         # Values to be passed to this template
         values = {
             "participations": upcoming_participations,
-            # "now": now,
             "time_badge": time_badge,
             "page_name": "volunteer_shifts",
             "page_title": _("My upcoming shifts"),
             # Accessibility
             "active_page": "upcoming",
             "no_participations": _("No upcoming shifts!"),
-            # Test: reference for "single upcoming shift details" route
+            # Reference for "single upcoming shift details" route
             "details_url": "/my/upcoming-shifts",
             # List of upcoming shifts only
             "my_shifts_list": "upcoming",
@@ -241,22 +239,28 @@ class VolunteerPortal(CustomerPortal):
 
         # GET
 
-        # Past shifts participations
+        # Past confirmed shifts participations
         past_participations = Participation.search(
-            domain + [("shift_start_time", "<", now)], order="shift_start_time desc"
+            domain
+            + [
+                ("shift_start_time", "<", now),
+                ("registration_state", "=", "confirmed"),
+            ],
+            order="shift_start_time desc",
         )
 
+        # Values to be passed to this template
         values = {
             "participations": past_participations,
-            "now": now,
-            # Empty dict to avoid shared template crash
+            # "now": now,
+            # Empty dict (falsy)for past to avoid shared template crash
             "time_badge": {},
             "page_name": "volunteer_shifts",
             "page_title": _("My past shifts"),
             # Accessibility
             "active_page": "past",
             "no_participations": _("No past shifts!"),
-            # Test: reference for "single past shift details" route
+            # Reference for "single past shift details" route
             "details_url": "/my/past-shifts",
             # List of past shifts only
             "my_shifts_list": "past",
