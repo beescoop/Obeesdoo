@@ -72,13 +72,13 @@ class VolunteerPortal(CustomerPortal):
         errors, success = {}, {}
         # A participation is cancellable only if shift participation is confirmed
         if participation.registration_state != "confirmed":
-            errors["cancel_participation"] = _(
+            errors[participation.id] = _(
                 "Your participation to this shift has already been canceled."
             )
         # A participation is cancellable only if shift has not started
         # Constraint is not defined in models (if backend needs to change)
         elif participation.shift_start_time < now:
-            errors["cancel_participation"] = _(
+            errors[participation.id] = _(
                 "You cannot cancel a participation to a shift that has already started."
             )
         else:
@@ -86,13 +86,13 @@ class VolunteerPortal(CustomerPortal):
                 # Cancel participation
                 participation.registration_state = "canceled"
                 # TODO: Change either where message appear, or "this shift" by its date & name
-                success["cancel_participation"] = _(
+                success[participation.id] = _(
                     "You successfully canceled your participation to this shift."
                 )
 
             # Catching other errors, defined in model
             except UserError:
-                errors["cancel_participation"] = _(
+                errors[participation.id] = _(
                     "Your participation to this shift could not be canceled."
                 )
 
@@ -109,9 +109,9 @@ class VolunteerPortal(CustomerPortal):
                 [
                     # id of this shift participation
                     ("shift_id", "=", participation.shift_id.id),
-                    # exclude this volunteer's participation (from url of connected vol)
+                    # Exclude this volunteer's participation (from url of connected vol)
                     ("id", "!=", participation.id),
-                    # only confirmed co-participations
+                    # Only confirmed co-participations
                     ("registration_state", "=", "confirmed"),
                 ]
             )
@@ -123,11 +123,11 @@ class VolunteerPortal(CustomerPortal):
     def _time_before_shift(self, start_shift):
         """Time remaining before shift - from today to one week"""
 
-        # getting the connected volunteer's timezone
+        # Getting the connected volunteer's timezone
         vol = request.env.user
         # 'today' in volunteer's timezone
         today = fields.Date.context_today(vol)
-        # conversion from UTC to local datetime, keeping just date
+        # Conversion from UTC to local datetime, keeping just date
         start_day = fields.Datetime.context_timestamp(vol, start_shift).date()
         delta = (start_day - today).days
         if delta == 0:
@@ -135,6 +135,7 @@ class VolunteerPortal(CustomerPortal):
         if delta == 1:
             return _("Tomorrow")
         if 2 <= delta <= 6:
+            # "%s" = value of delta
             return _("In %s days") % delta
         if delta == 7:
             return _("In one week")
@@ -252,8 +253,7 @@ class VolunteerPortal(CustomerPortal):
         # Values to be passed to this template
         values = {
             "participations": past_participations,
-            # "now": now,
-            # Empty dict (falsy)for past to avoid shared template crash
+            # Empty dict (falsy) for past to avoid shared template crash
             "time_badge": {},
             "page_name": "volunteer_shifts",
             "page_title": _("My past shifts"),
@@ -299,15 +299,18 @@ class VolunteerPortal(CustomerPortal):
         if request.httprequest.method == "POST":
             # Cancel participation form handling
             if request.params.get("action") == "cancel_participation":
-                # Apply cancel participation or error
+                # Apply cancel participation success or error
                 errors, success = self._cancel_participation(participation, now)
 
+        # Values to be passed to this template
         values = {
             "participation": participation,
             "time_badge": self._time_before_shift(participation.shift_start_time),
             "co_shifters": self._get_co_shifters(participation),
             "now": now,
             "page_name": "my_shift_participation",
+            # Accessibility - empty string (page not in nav)
+            "active_page": "",
             "success": success,
             "errors": errors,
         }
