@@ -38,7 +38,6 @@ class VolunteerPortal(CustomerPortal):
         return values
 
     # Definitions of private methods (helpers)
-
     def _get_current_volunteer(self):
         """The volunteer linked to the logged-in user, or "403"."""
 
@@ -76,7 +75,7 @@ class VolunteerPortal(CustomerPortal):
                 "Your participation to this shift has already been canceled."
             )
         # A participation is cancellable only if shift has not started
-        # Constraint is not defined in models (if backend needs to change)
+        # Validation rule (@api.constrains) is not defined in model
         elif participation.shift_start_time < now:
             errors[participation.id] = _(
                 "You cannot cancel a participation to a shift that has already started."
@@ -85,7 +84,7 @@ class VolunteerPortal(CustomerPortal):
             try:
                 # Cancel participation
                 participation.registration_state = "canceled"
-                # TODO: Change either where message appear, or "this shift" by its date & name
+                # Success message
                 success[participation.id] = _(
                     "You successfully canceled your participation to this shift."
                 )
@@ -98,7 +97,6 @@ class VolunteerPortal(CustomerPortal):
 
         return errors, success
 
-    # Getting co-shifters (opt.)
     def _get_co_shifters(self, participation):
         """Co-shifters for this shift participation."""
 
@@ -117,10 +115,7 @@ class VolunteerPortal(CustomerPortal):
             )
         )
 
-    # "Time remaining before shift"-badge
-    # Today -> one week
-    # ? see: https://deploymonkey.com/blog/odoo-date-datetime-timezone-guide
-    def _time_before_shift(self, start_shift):
+    def _get_time_before_shift(self, start_shift):
         """Time remaining before shift - from today to one week"""
 
         # Getting the connected volunteer's timezone
@@ -141,6 +136,56 @@ class VolunteerPortal(CustomerPortal):
             return _("In one week")
 
         return ""
+
+    def _register_for_shift(self, volunteer, shift, now):
+        """Apply the register for a shift logic. Returns (errors or success).
+        #See: https://deploymonkey.com/blog/odoo-date-datetime-timezone-guide"""
+
+        # Errors and success catching to give the volunteer feedback messages
+        errors, success = {}, {}
+        # Creating a shortcut variable to access records in the model
+        Participation = request.env["volunteer.shift.participation"].sudo()
+
+        # Validation rule (@api.constrains) is not defined in model
+        # A registration is possible only for upcoming shifts [additional guard]
+        if shift.start_time < now:
+            errors[shift.id] = _("You cannot register to a past shift.")
+            return errors, success
+
+        # Validation rule (@api.constrains) is not defined in model (includes "Draft")
+        # A registration is possible only for "confirmed"-stage shifts [additional guard]
+        if shift.state != "confirmed":
+            errors[shift.id] = _("This shift is closed for registration")
+            return errors, success
+
+        try:
+            # Register for shift ( = Create a new participation)
+            Participation.create(
+                {
+                    "volunteer_id": volunteer.id,
+                    "shift_id": shift.id,
+                    "registration_state": "confirmed",
+                    "registration_type": "website",
+                }
+            )
+
+            # "create" -> flushing forces models'validation rules to be checked now
+            # (shift and part here)
+            # so any ValidationErrors is caught in the Except
+            request.env.flush_all()
+
+            # Success message
+            success[shift.id] = _(
+                "You successfully registered your participation for this shift."
+            )
+
+        # Catching other errors, defined in model
+        # Generic message
+        # (confirmed stage, available slots, vol not already reg + conf)
+        except UserError:
+            errors[shift.id] = _("Your registration to this shift did not succeed.")
+
+        return errors, success
 
     # * All upcoming shift participations
 
@@ -190,18 +235,19 @@ class VolunteerPortal(CustomerPortal):
         # Time badge: time remaining before shift (today -> one week)
         time_badge = {}
         for p in upcoming_participations:
-            time_badge[p.id] = self._time_before_shift(p.shift_start_time)
+            time_badge[p.id] = self._get_time_before_shift(p.shift_start_time)
 
         # Values to be passed to this template
         values = {
             "participations": upcoming_participations,
             "time_badge": time_badge,
+            # Portal breadcrumb
             "page_name": "volunteer_shifts",
             "page_title": _("My upcoming shifts"),
             # Accessibility
             "active_page": "upcoming",
             "no_participations": _("No upcoming shifts!"),
-            # Reference for "single upcoming shift details" route
+            # Reference for "upcoming shift details" route
             "details_url": "/my/upcoming-shifts",
             # List of upcoming shifts only
             "my_shifts_list": "upcoming",
@@ -255,12 +301,13 @@ class VolunteerPortal(CustomerPortal):
             "participations": past_participations,
             # Empty dict (falsy) for past to avoid shared template crash
             "time_badge": {},
+            # Portal breadcrumb
             "page_name": "volunteer_shifts",
             "page_title": _("My past shifts"),
             # Accessibility
             "active_page": "past",
             "no_participations": _("No past shifts!"),
-            # Reference for "single past shift details" route
+            # Reference for "past shift details" route
             "details_url": "/my/past-shifts",
             # List of past shifts only
             "my_shifts_list": "past",
@@ -305,14 +352,99 @@ class VolunteerPortal(CustomerPortal):
         # Values to be passed to this template
         values = {
             "participation": participation,
-            "time_badge": self._time_before_shift(participation.shift_start_time),
+            "time_badge": self._get_time_before_shift(participation.shift_start_time),
             "co_shifters": self._get_co_shifters(participation),
-            "now": now,
-            "page_name": "my_shift_participation",
+            "upcoming": participation.shift_start_time >= now,
+            # Portal breadcrumb
+            "page_name": "volunteer_shifts",
             # Accessibility - empty string (page not in nav)
             "active_page": "",
             "success": success,
             "errors": errors,
         }
-        # Rendering the template of all own shifts participations
+        # Rendering the template of own shift participation
         return request.render("volunteer_portal.my_shift_participation", values)
+
+    # * Register for a shift
+
+    @route(
+        "/my/available-shifts",
+        type="http",
+        auth="user",
+        # header + footer
+        website=True,
+        methods=["GET", "POST"],
+    )
+    def my_available_shifts(self, **kw):
+        """Get all available shifts and register your participation for a shift"""
+
+        # SECURITY - Checking that the right user is logged-in
+        volunteer = self._get_current_volunteer()
+        # Creating a shortcut variable to access records in the model
+        Participation = request.env["volunteer.shift.participation"].sudo()
+        # Creating a shortcut variable to access records in the model
+        Shift = request.env["volunteer.shift"].sudo()
+        # Creating a "now" variable for UTC (not server local time)
+        now = fields.Datetime.now()
+        # Errors and success catching to give the volunteer feedback
+        errors, success = {}, {}
+
+        # POST
+        if request.httprequest.method == "POST":
+            # Register for a shift form handling
+            if request.params.get("action") == "register_for_shift":
+                # ? Parsing id into an int
+                shift_id = int(request.params.get("shift_id"))
+                # ? Checking this shift exists
+                shift = Shift.browse(shift_id).exists()
+                # ? If it exists
+                if shift:
+                    # Apply register for a shift or error
+                    errors, success = self._register_for_shift(volunteer, shift, now)
+                # Optional guard
+                else:
+                    errors[shift_id] = "This shift no longer exists."
+
+        # GET
+
+        # ? Checking that a (confirmed / canceled) part.
+        # ? was never created for this combo (shift-vol)
+        my_participations = Participation.search([("volunteer_id", "=", volunteer.id)])
+        my_shifts = my_participations.mapped("shift_id").ids
+
+        # ? Show only shifts available for registration
+        # (= upcoming, confirmed, not full, not previously reg.)
+        available_shifts = Shift.search(
+            [
+                ("start_time", ">=", now),
+                ("state", "=", "confirmed"),
+                ("remaining_slots", ">", 0),
+                ("id", "not in", my_shifts),
+            ],
+            order="start_time asc",
+        )
+
+        # Time badge: time remaining before shift (today -> one week)
+        time_badge = {}
+        for s in available_shifts:
+            time_badge[s.id] = self._get_time_before_shift(s.start_time)
+
+        # Values to be passed to this template
+        values = {
+            "available_shifts": available_shifts,
+            "time_badge": time_badge,
+            # Portal breadcrumb
+            "page_name": "volunteer_shifts",
+            "page_title": _("Register for a shift"),
+            # Accessibility
+            "active_page": "available",
+            "no_available_shifts": _("No available shifts!"),
+            # List of available-to-registration shifts
+            "my_shifts_list": "available_shifts",
+            # Reference for "available shift details" route
+            "details_url": "/my/available-shifts",
+            "success": success,
+            "errors": errors,
+        }
+        # Rendering the shared shifts list template
+        return request.render("volunteer_portal.my_shifts_list", values)
