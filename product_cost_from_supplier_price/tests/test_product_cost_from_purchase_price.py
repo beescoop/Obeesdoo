@@ -10,7 +10,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_one_supplier(self):
         product = self.env.ref("product.product_product_10")
         self.assertEqual(product.standard_price, 120.5)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
         self.assertEqual(product.standard_price, 42)
@@ -20,7 +20,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
         self.assertEqual(product.standard_price, 120.5)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 42)
 
     def test_dont_compute_with_wrong_cost_method(self):
@@ -28,15 +28,14 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
         self.assertEqual(product.standard_price, 120.5)
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
-        # the category cost method is "standard", not
-        # "standard_from_main_supplier_price", so the cost must not have
-        # changed
+        # the category property_standard_price_from_main_supplier_price is False, so
+        # the cost must not have changed
         self.assertEqual(product.standard_price, 120.5)
 
     def test_compute_product_cost_two_suppliers_no_start_date(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         # reset the price to its original value
         product.standard_price = 14
@@ -55,7 +54,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_two_suppliers_change_main_to_other(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         # reset the price to its original value
         product.standard_price = 14
@@ -79,7 +78,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_two_suppliers_change_main_to_self(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         # reset the price to its original value
         product.standard_price = 14
@@ -107,7 +106,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_two_suppliers_change_main_to_self_and_price(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         # reset the price to its original value
         product.standard_price = 14
@@ -134,7 +133,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
 
     def test_compute_product_cost_add_new_main_supplier(self):
         product = self.env.ref("product.product_product_10")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 120.5)
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.date_start = "2025-05-14"
@@ -152,7 +151,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
 
     def test_compute_product_cost_add_new_non_main_supplier(self):
         product = self.env.ref("product.product_product_10")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 120.5)
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
@@ -171,7 +170,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_remove_main_supplier(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         main_supplier = product.main_supplierinfo_id
         supplierinfo_4 = self.env.ref("product.product_supplierinfo_4")
@@ -190,7 +189,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_remove_non_main_supplier(self):
         product = self.env.ref("product.product_product_7")
         self.assertEqual(product.standard_price, 14)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 13)
         # reset the price to its original value
         product.standard_price = 14
@@ -206,7 +205,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
 
     def test_compute_product_cost_remove_all_suppliers(self):
         product = self.env.ref("product.product_product_10")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
         product.seller_ids = [Command.clear()]
@@ -216,7 +215,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_multiple_variants(self):
         product = self.env.ref("product.product_product_11")
         self.assertEqual(product.standard_price, 0)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         self.assertEqual(product.standard_price, 0)
         supplierinfo = self.env.ref("product.product_supplierinfo_8")
         supplierinfo.price = 42
@@ -226,7 +225,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_no_price_update(self):
         product = self.env.ref("product.product_product_10")
         self.assertEqual(product.standard_price, 120.5)
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42
         self.assertEqual(product.standard_price, 42)
@@ -239,14 +238,14 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
     def test_compute_product_cost_uom_conversion(self):
         product = self.env.ref("product.product_product_10")
         product.uom_po_id = self.env.ref("uom.product_uom_dozen")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42 * 12
         self.assertEqual(product.standard_price, 42)
 
     def test_compute_product_cost_uom_po_change(self):
         product = self.env.ref("product.product_product_10")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_7")
         supplierinfo.price = 42 * 12
         self.assertEqual(product.standard_price, 42 * 12)
@@ -255,7 +254,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
 
     def test_compute_product_cost_uom_change(self):
         product = self.env.ref("product.product_product_16")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         supplierinfo = self.env.ref("product.product_supplierinfo_10")
         supplierinfo.price = 42
         self.assertEqual(product.standard_price, 42)
@@ -264,7 +263,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
 
     def test_compute_product_cost_on_product_creation(self):
         category = self.env.ref("product.product_category_5")
-        category.property_cost_method = "standard_from_main_supplier_price"
+        category.property_standard_price_from_main_supplier_price = True
         product = self.env["product.template"].create(
             {
                 "name": "test product",
@@ -282,9 +281,20 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
         )
         self.assertEqual(product.standard_price, 42)
 
+    def test_compute_product_cost_on_product_category_change(self):
+        category = self.env.ref("product.product_category_6")
+        category.property_standard_price_from_main_supplier_price = True
+        product = self.env.ref("product.product_product_10")
+        self.assertEqual(product.standard_price, 120.5)
+        supplierinfo = self.env.ref("product.product_supplierinfo_7")
+        supplierinfo.price = 42
+        self.assertEqual(product.standard_price, 120.5)
+        product.categ_id = category
+        self.assertEqual(product.standard_price, 42)
+
     def test_compute_product_cost_on_product_creation_only_if_supplier(self):
         category = self.env.ref("product.product_category_5")
-        category.property_cost_method = "standard_from_main_supplier_price"
+        category.property_standard_price_from_main_supplier_price = True
         product = self.env["product.template"].create(
             {
                 "name": "test product",
@@ -368,7 +378,7 @@ class ProductCostFromPurchasePriceCase(TransactionCase):
         )
         product = self.env.ref("product.product_product_16")
         supplierinfo = self.env.ref("product.product_supplierinfo_10")
-        product.categ_id.property_cost_method = "standard_from_main_supplier_price"
+        product.categ_id.property_standard_price_from_main_supplier_price = True
         # 100 * (0.1 + (1 + 0.2) * (0.4 + (1 + 0.5) * (1 + 0.6))) == 346
         supplierinfo.price = 346
         product.supplier_taxes_id = [
