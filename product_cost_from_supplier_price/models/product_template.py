@@ -28,7 +28,7 @@ class ProductTemplate(models.Model):
     def _compute_cost_from_main_supplier_price(self):
         for rec in self:
             if (
-                rec.categ_id.property_cost_method != "standard_from_main_supplier_price"
+                not rec.categ_id.property_standard_price_from_main_supplier_price
                 or rec.product_variant_count != 1
                 or not rec.main_supplierinfo_id
             ):
@@ -48,8 +48,9 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         # same remark as in product.supplierinfo.write()
-        need_compute_cost = (
-            "uom_po_id" in vals or "uom_id" in vals or "supplier_taxes_id" in vals
+        need_compute_cost = any(
+            key in vals
+            for key in ("categ_id", "uom_po_id", "uom_id", "supplier_taxes_id")
         )
         res = super().write(vals)
         if need_compute_cost:

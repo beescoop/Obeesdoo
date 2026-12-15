@@ -8,21 +8,16 @@ from odoo import fields, models
 class ProductCategory(models.Model):
     _inherit = "product.category"
 
-    property_cost_method = fields.Selection(
-        selection_add=[
-            (
-                "standard_from_main_supplier_price",
-                "Standard Price (From Main Supplier's Price)",
-            ),
-            ("fifo",),
-        ],
-        ondelete={"standard_from_main_supplier_price": "set standard"},
+    property_standard_price_from_main_supplier_price = fields.Boolean(
+        "Standard Price From Main Supplier's Price",
+        company_dependent=True,
+        copy=True,
     )
 
     def write(self, vals):
         # same remark as in product.supplierinfo.write()
-        need_compute_cost = (
-            vals.get("property_cost_method") == "standard_from_main_supplier_price"
+        need_compute_cost = vals.get(
+            "property_standard_price_from_main_supplier_price", False
         )
         res = super().write(vals)
         if need_compute_cost:
