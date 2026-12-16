@@ -1,14 +1,14 @@
-// anartemis-test : already handled with Bootstrap BUT here we can personalize colours or add styling etc.
+// SCSS override of Odoo's frontend layout / web assets. Text-size is too small.
 
-.o_volunteer_shift_participation_canceled {
-    background-color: orangered;
-    color: aqua;
-    td {
-        text-decoration: line-through; // children
-    }
+#page-ctnr {
+    --bs-body-font-size: clamp(16px, 15px + 0.4vw, 20px);
+    font-size: var(--bs-body-font-size);
 }
 
-.o_volunteer_shift_participation_confirmed {
-    background-color: #36b540;
-    color: dodgerblue;
+#page-ctnr .btn {
+    font-size: var(--bs-body-font-size);
+}
+
+#page-ctnr .badge {
+    font-size: 0.85em;
 }
