@@ -1,0 +1,15 @@
+// SCSS override of Odoo's frontend layout / web assets. Text-size is too small.
+
+#page-ctnr {
+    --bs-body-font-size: clamp(16px, 15px + 0.4vw, 20px);
+    font-size: var(--bs-body-font-size);
+
+    .btn,
+    .dropdown-menu {
+        font-size: var(--bs-body-font-size);
+    }
+
+    .badge {
+        font-size: 0.85em;
+    }
+}
