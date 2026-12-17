@@ -3,12 +3,13 @@
 #page-ctnr {
     --bs-body-font-size: clamp(16px, 15px + 0.4vw, 20px);
     font-size: var(--bs-body-font-size);
-}
 
-#page-ctnr .btn {
-    font-size: var(--bs-body-font-size);
-}
+    .btn,
+    .dropdown-menu {
+        font-size: var(--bs-body-font-size);
+    }
 
-#page-ctnr .badge {
-    font-size: 0.85em;
+    .badge {
+        font-size: 0.85em;
+    }
 }

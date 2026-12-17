@@ -180,10 +180,6 @@ class VolunteerPortal(CustomerPortal):
                     }
                 )
 
-                # "create" -> flushing forces models'validation rules to be checked now
-                # so any ValidationErrors is caught in the Except
-                request.env.flush_all()
-
             # Success message
             success[shift.id] = _(
                 "You successfully registered your participation for this shift."
@@ -356,11 +352,11 @@ class VolunteerPortal(CustomerPortal):
         if request.httprequest.method == "POST":
             # Register for a shift form handling
             if request.params.get("action") == "register_for_shift":
-                # ? Parsing id into an int
+                # Parsing id into an int
                 shift_id = int(request.params.get("shift_id"))
-                # ? Checking this shift exists
+                # Checking this shift exists
                 shift = Shift.browse(shift_id).exists()
-                # ? If it exists
+                # If it exists
                 if shift:
                     # Apply register for a shift or error
                     errors, success = self._register_for_shift(volunteer, shift, now)
@@ -453,7 +449,7 @@ class VolunteerPortal(CustomerPortal):
             # Confirmed / Canceled badge
             "is_confirmed": participation.registration_state == "confirmed",
             # Attendance status badge
-            "was_present": participation.attendance_status_id.name,
+            "was_present": participation.attendance_status_id.name == "Present",
             # String
             "time_badge": self._get_time_before_shift(participation.shift_start_time),
             "co_shifters": self._get_co_shifters(participation.shift_id, volunteer),
@@ -462,7 +458,6 @@ class VolunteerPortal(CustomerPortal):
             "page_name": "volunteer_shifts",
             # Accessibility - empty string (page not in nav)
             "active_page": "",
-            # "post_url": "/my/upcoming-shifts/#{participation.id}",
             "success": success,
             "errors": errors,
         }
@@ -515,7 +510,6 @@ class VolunteerPortal(CustomerPortal):
             "page_name": "volunteer_shifts",
             # Accessibility - empty string (page not in nav)
             "active_page": "",
-            # "post_url": "/my/available-shifts/#{shift.id}",
             "success": success,
             "errors": errors,
         }
