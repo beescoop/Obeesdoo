@@ -102,43 +102,6 @@
     Cooperatively yours,<br />
     The Members' office volunteers
 </p>
-
-<p>
-    <t t-out="object.create_uid.company_id.name" /><br
-                    t-if="object.create_uid.company_id.name"
-                />
-    <t t-out="object.create_uid.company_id.street" /><br
-                    t-if="object.create_uid.company_id.street"
-                />
-    <t t-out="object.create_uid.company_id.street2" /><br
-                    t-if="object.create_uid.company_id.street2"
-                />
-    <t t-out="object.create_uid.company_id.zip" /> <t
-                    t-out="object.create_uid.company_id.city"
-                /><br
-                    t-if="object.create_uid.company_id.zip or object.create_uid.company_id.city"
-                />
-    <t t-if="object.create_uid.company_id.country_id">
-        <t
-                        t-out="object.create_uid.company_id.state_id and object.create_uid.company_id.state_id.name or ''"
-                    />
-        <t t-out="object.create_uid.company_id.country_id.name or ''" /><br />
-    </t>
-    <t t-if="object.create_uid.company_id.phone">
-        Phone: <t t-out="object.create_uid.company_id.phone" /><br />
-    </t>
-
-    <t t-if="object.create_uid.company_id.website">
-        Web: <span t-field="object.create_uid.company_id.website" /><br />
-    </t>
-    <t t-if="object.create_uid.company_id.logo">
-        <img
-                        src="/web/binary/company_logo"
-                        style="vertical-align:baseline;max-width:100px;"
-                    />
-    </t>
-</p>
-
         </field>
     </record>
 
