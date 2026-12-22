@@ -227,6 +227,7 @@ class ResPartner(models.Model):
                     ("task_template_id", "=", task_template[0].id),
                     ("start_time", "!=", False),
                     ("end_time", "!=", False),
+                    ("is_regular", "=", True),
                 ],
                 order="start_time desc",
                 limit=1,
